@@ -1,5 +1,5 @@
 ---
-title: "Raport_Hospitalizacja_Analiza"
+title: "analiza-zaleznosci-diagnozowanych-chorob"
 author: "Ewa Celmer"
 date: "2026-11-22"
 output: html_document
@@ -10,17 +10,24 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # 1. Wczytanie bibliotek 
 
-library(eurostat)
 library(dplyr)
 library(tidyr)
 library(readr)
 library(naniar)
+library(readxl)
+install.packages("arules")
+library(arules)
+install.packages("validate")
+library(validate)
+install.packages("validatetools")
+library(validatetools)
+install.packages("errorlocate")
+library(errorlocate)
 
-# 2. Pobranie danych z Eurostatu 
 
-# Wczytujemy dane dotyczące hospitalizacji w Polsce w latach 2010–2021
+# Wczytujemy dane 
 
-dane <- read_csv("dane_surowe.csv")   #w raporcie wczytujemy już pobrane dane z pliku csv, bo pobieranie danych z Eurostatu trwa długo
+dane <- read_excel("healthcare_dataset.xlsx")  
 ```
 
 # 1. Wprowadzenie
@@ -37,6 +44,26 @@ vis_miss(dane, warn_large_data = FALSE)
 ```
 
 ```{r}
-gg_miss_var(dane)  #tu nie ma po co robić tego, bo mamy braki tylko w jednej kolumnie
+gg_miss_var(dane)  
+```
+
+```{r}
+rules <- validator(
+  age >= 0,
+  age <= 120,
+  sex %in% c("M", "K"),
+  medical condition %in% c("Choroba A", "Choroba B", "Choroba C"),
+  hospitalizacja %in% c(0, 1)
+)
+
+rules <- simplify_rules(rules)
+
+```
+
+```{r}
+fixable_data <- replace_errors(dane, rules)
+
+sum(is.na(fixable_data))
+sum(is.na(dane))
 ```
 
