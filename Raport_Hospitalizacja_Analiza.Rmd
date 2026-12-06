@@ -23,6 +23,9 @@ install.packages("validatetools")
 library(validatetools)
 install.packages("errorlocate")
 library(errorlocate)
+install.packages("plotly")
+library(plotly)
+library(ggplot2)
 
 
 # Wczytujemy dane 
@@ -65,5 +68,71 @@ fixable_data <- replace_errors(dane, rules)
 
 sum(is.na(fixable_data))
 sum(is.na(dane))
+```
+
+
+```{r}
+library(VIM)
+
+clean_data <- VIM::hotdeck(dane)
+
+sum(is.na(clean_data))
+sum(is.na(dane))
+
+```
+
+
+
+
+
+```{r}
+ggplot(clean_data, aes(x = Medication, fill = Gender)) +
+  geom_bar(position = "dodge") +
+  labs(title = "Rozkład stosowanych leków według płci", x = "Rodzaj leku", y = "Liczba pacjentów",fill = "Płeć") +
+  scale_fill_manual(
+    values = c(
+      "Female" = "#E8A0BF",
+      "Male" = "#6495C9")
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      hjust = 0.5
+    ),
+    legend.position = "bottom",
+    axis.text.x = element_text(angle = 30, hjust = 1)
+  )
+```
+
+```{r}
+ggplot(clean_data, aes(x = `Blood Type`, fill = `Medical Condition`)) +
+  geom_bar(position = "dodge") +
+  labs(title = "Rozkład rozpoznania chorobowego według grupy krwi", x = "Grupa krwi", y = "Liczba pacjentów",fill = "Rozpoznanie chorobowe") +
+  scale_fill_manual(
+    values = c(
+      "Arthritis" = "#FFD700",
+      "Diabetes" = "#FF8C00",
+      "Hypertension" = "#8A2BE2",
+      "Obesity" = "#00CED1",
+      "Cancer" = "#FF4500",
+      "Asthma" = "#2E8B57"
+           )
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      hjust = 0.5
+    ),
+    legend.position = "bottom",
+    axis.text.x = element_text(angle = 30, hjust = 1)
+  )
+```
+
+```{r}
+install.packages('ggrastr')
+install.packages('devtools')
+devtools::install_github('VPetukhov/ggrastr', build_vignettes = TRUE)
 ```
 
